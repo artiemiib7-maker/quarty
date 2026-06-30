@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Commissioner:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #FAFAF8; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html { scroll-behavior: smooth; }
+@media (max-width: 1024px) {
+  [data-grid-4] { grid-template-columns: repeat(2, 1fr) !important; }
+  [data-footer-grid] { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 768px) {
+  [data-nav] { display: none !important; }
+  [data-mobile-btn] { display: flex !important; }
+  [data-hero-title] { font-size: 36px !important; line-height: 1.15 !important; }
+  [data-grid-4] { grid-template-columns: 1fr !important; }
+  [data-container] { padding-left: 20px !important; padding-right: 20px !important; }
+  [data-hero-inner] { padding: 140px 20px 80px !important; }
+  [data-footer-grid] { grid-template-columns: 1fr !important; gap: 32px !important; }
+  [data-section-heading] { font-size: 32px !important; }
+  [data-cta-title] { font-size: 32px !important; }
+  [data-hero-btns] { flex-direction: column !important; align-items: stretch !important; }
+  [data-about-stats] { gap: 24px 40px !important; }
+}
+@media (max-width: 480px) {
+  [data-hero-title] { font-size: 28px !important; }
+  [data-section-heading] { font-size: 28px !important; }
+  [data-cta-title] { font-size: 28px !important; }
+}
+</style>
+</helmet>
+
+<!-- Header -->
+<header style="position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(250,250,248,0.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid rgba(231,229,228,0.6);">
+  <div data-container style="max-width:1200px; margin:0 auto; padding:0 40px; height:72px; display:flex; align-items:center; justify-content:space-between;">
+    <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:26px; font-weight:600; color:#1C1917; letter-spacing:0.04em;">QUARTY</div>
+    <nav data-nav style="display:flex; gap:32px; align-items:center;">
+      <span onClick="{{ goServices }}" style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:400; color:#78716C; cursor:pointer; letter-spacing:0.06em; text-transform:uppercase; transition:color 0.2s;" style-hover="color:#1C1917">{{ navServices }}</span>
+      <span onClick="{{ goAbout }}" style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:400; color:#78716C; cursor:pointer; letter-spacing:0.06em; text-transform:uppercase; transition:color 0.2s;" style-hover="color:#1C1917">{{ navAbout }}</span>
+      <sc-if value="{{ showProcess }}" hint-placeholder-val="{{ true }}">
+        <span onClick="{{ goProcess }}" style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:400; color:#78716C; cursor:pointer; letter-spacing:0.06em; text-transform:uppercase; transition:color 0.2s;" style-hover="color:#1C1917">{{ navProcess }}</span>
+      </sc-if>
+      <span onClick="{{ goContact }}" style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:400; color:#78716C; cursor:pointer; letter-spacing:0.06em; text-transform:uppercase; transition:color 0.2s;" style-hover="color:#1C1917">{{ navContact }}</span>
+    </nav>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button onClick="{{ toggleLang }}" style="font-family:'Commissioner',sans-serif; font-size:12px; font-weight:500; color:#78716C; background:none; border:1px solid #E7E5E4; padding:6px 16px; border-radius:4px; cursor:pointer; letter-spacing:0.06em; transition:all 0.2s;" style-hover="border-color:#B8956A; color:#B8956A">{{ langLabel }}</button>
+      <button data-mobile-btn onClick="{{ toggleMenu }}" style="display:none; align-items:center; justify-content:center; background:none; border:none; cursor:pointer; padding:4px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Menu Overlay -->
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:200; background:rgba(250,250,248,0.98); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px;">
+    <button onClick="{{ closeMenu }}" style="position:absolute; top:20px; right:20px; background:none; border:none; cursor:pointer; padding:8px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <span onClick="{{ goServices }}" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:400; color:#1C1917; cursor:pointer; transition:color 0.2s;" style-hover="color:#B8956A">{{ navServices }}</span>
+    <span onClick="{{ goAbout }}" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:400; color:#1C1917; cursor:pointer; transition:color 0.2s;" style-hover="color:#B8956A">{{ navAbout }}</span>
+    <sc-if value="{{ showProcess }}" hint-placeholder-val="{{ true }}">
+      <span onClick="{{ goProcess }}" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:400; color:#1C1917; cursor:pointer; transition:color 0.2s;" style-hover="color:#B8956A">{{ navProcess }}</span>
+    </sc-if>
+    <span onClick="{{ goContact }}" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:400; color:#1C1917; cursor:pointer; transition:color 0.2s;" style-hover="color:#B8956A">{{ navContact }}</span>
+  </div>
+</sc-if>
+
+<!-- Hero Section -->
+<section style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 70% 40%, rgba(184,149,106,0.06) 0%, transparent 60%);">
+  <div data-hero-inner style="max-width:1200px; margin:0 auto; padding:180px 40px 120px; text-align:center; width:100%;">
+    <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom:32px;">
+      <div style="width:24px; height:1px; background:#B8956A;"></div>
+      <span style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:500; color:#B8956A; letter-spacing:0.12em; text-transform:uppercase;">{{ heroTag }}</span>
+      <div style="width:24px; height:1px; background:#B8956A;"></div>
+    </div>
+    <h1 data-hero-title style="font-family:'Cormorant Garamond',Georgia,serif; font-size:60px; font-weight:500; color:#1C1917; line-height:1.1; margin-bottom:28px; letter-spacing:-0.01em; text-wrap:balance;">{{ heroTitle }}</h1>
+    <p style="font-family:'Commissioner',sans-serif; font-size:18px; font-weight:300; color:#78716C; line-height:1.7; max-width:580px; margin:0 auto 48px; text-wrap:pretty;">{{ heroDesc }}</p>
+    <div data-hero-btns style="display:flex; align-items:center; justify-content:center; gap:16px;">
+      <button style="font-family:'Commissioner',sans-serif; font-size:15px; font-weight:500; color:#FFFFFF; background:#B8956A; border:none; padding:16px 36px; border-radius:6px; cursor:pointer; transition:all 0.2s; letter-spacing:0.02em;" style-hover="background:#A07A4E; transform:translateY(-1px)">{{ heroCta }}</button>
+      <button onClick="{{ goServices }}" style="font-family:'Commissioner',sans-serif; font-size:15px; font-weight:500; color:#1C1917; background:transparent; border:1px solid #D6D3D1; padding:16px 36px; border-radius:6px; cursor:pointer; transition:all 0.2s; letter-spacing:0.02em;" style-hover="border-color:#B8956A; color:#B8956A">{{ heroSecondary }}</button>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section data-anchor="services" style="padding:120px 0; background:#FFFFFF;">
+  <div data-container style="max-width:1200px; margin:0 auto; padding:0 40px;">
+    <div style="text-align:center; margin-bottom:72px;">
+      <h2 data-section-heading style="font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; font-weight:500; color:#1C1917; margin-bottom:16px; letter-spacing:-0.01em;">{{ svcTitle }}</h2>
+      <p style="font-family:'Commissioner',sans-serif; font-size:16px; font-weight:300; color:#78716C; line-height:1.6;">{{ svcDesc }}</p>
+    </div>
+    <div data-grid-4 style="display:grid; grid-template-columns:repeat(4, 1fr); gap:24px;">
+      <!-- AI Automation -->
+      <div style="background:#FAFAF8; border:1px solid #E7E5E4; border-radius:10px; padding:36px 28px; transition:all 0.3s;" style-hover="border-color:#B8956A; transform:translateY(-3px); box-shadow:0 12px 32px rgba(28,25,23,0.06)">
+        <div style="width:48px; height:48px; border-radius:10px; background:rgba(184,149,106,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B8956A" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><line x1="12" y1="8.5" x2="7.5" y2="15.5"></line><line x1="12" y1="8.5" x2="16.5" y2="15.5"></line><line x1="8.5" y1="18" x2="15.5" y2="18"></line></svg>
+        </div>
+        <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:12px;">{{ svc1Title }}</h3>
+        <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ svc1Desc }}</p>
+      </div>
+      <!-- Accounting -->
+      <div style="background:#FAFAF8; border:1px solid #E7E5E4; border-radius:10px; padding:36px 28px; transition:all 0.3s;" style-hover="border-color:#B8956A; transform:translateY(-3px); box-shadow:0 12px 32px rgba(28,25,23,0.06)">
+        <div style="width:48px; height:48px; border-radius:10px; background:rgba(184,149,106,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B8956A" stroke-width="1.5"><rect x="4" y="14" width="4" height="6" rx="1"></rect><rect x="10" y="10" width="4" height="10" rx="1"></rect><rect x="16" y="4" width="4" height="16" rx="1"></rect></svg>
+        </div>
+        <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:12px;">{{ svc2Title }}</h3>
+        <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ svc2Desc }}</p>
+      </div>
+      <!-- Advertising -->
+      <div style="background:#FAFAF8; border:1px solid #E7E5E4; border-radius:10px; padding:36px 28px; transition:all 0.3s;" style-hover="border-color:#B8956A; transform:translateY(-3px); box-shadow:0 12px 32px rgba(28,25,23,0.06)">
+        <div style="width:48px; height:48px; border-radius:10px; background:rgba(184,149,106,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B8956A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L14 9L20 9L15 13L17 19L12 15L7 19L9 13L4 9L10 9Z"></path></svg>
+        </div>
+        <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:12px;">{{ svc3Title }}</h3>
+        <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ svc3Desc }}</p>
+      </div>
+      <!-- Telegram Bots -->
+      <div style="background:#FAFAF8; border:1px solid #E7E5E4; border-radius:10px; padding:36px 28px; transition:all 0.3s;" style-hover="border-color:#B8956A; transform:translateY(-3px); box-shadow:0 12px 32px rgba(28,25,23,0.06)">
+        <div style="width:48px; height:48px; border-radius:10px; background:rgba(184,149,106,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B8956A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L20 4L16 20L12 14Z"></path><line x1="20" y1="4" x2="12" y2="14"></line></svg>
+        </div>
+        <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:12px;">{{ svc4Title }}</h3>
+        <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ svc4Desc }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section data-anchor="about" style="padding:120px 0; background:#FAFAF8;">
+  <div data-container style="max-width:1200px; margin:0 auto; padding:0 40px;">
+    <h2 data-section-heading style="font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; font-weight:500; color:#1C1917; margin-bottom:20px; letter-spacing:-0.01em;">{{ aboutTitle }}</h2>
+    <p style="font-family:'Commissioner',sans-serif; font-size:17px; font-weight:300; color:#78716C; line-height:1.75; max-width:640px; text-wrap:pretty; margin-bottom:64px;">{{ aboutDesc }}</p>
+    <sc-if value="{{ showStats }}" hint-placeholder-val="{{ true }}">
+      <div data-about-stats style="display:flex; gap:32px 64px; flex-wrap:wrap;">
+        <div style="border-left:2px solid #B8956A; padding-left:24px;">
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:48px; font-weight:600; color:#B8956A; line-height:1; margin-bottom:8px;">{{ stat1Num }}</div>
+          <div style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:400; color:#78716C;">{{ stat1Label }}</div>
+        </div>
+        <div style="border-left:2px solid #B8956A; padding-left:24px;">
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:48px; font-weight:600; color:#B8956A; line-height:1; margin-bottom:8px;">{{ stat2Num }}</div>
+          <div style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:400; color:#78716C;">{{ stat2Label }}</div>
+        </div>
+        <div style="border-left:2px solid #B8956A; padding-left:24px;">
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:48px; font-weight:600; color:#B8956A; line-height:1; margin-bottom:8px;">{{ stat3Num }}</div>
+          <div style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:400; color:#78716C;">{{ stat3Label }}</div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</section>
+
+<!-- Process Section -->
+<sc-if value="{{ showProcess }}" hint-placeholder-val="{{ true }}">
+  <section data-anchor="process" style="padding:120px 0; background:#FFFFFF;">
+    <div data-container style="max-width:1200px; margin:0 auto; padding:0 40px;">
+      <div style="text-align:center; margin-bottom:72px;">
+        <h2 data-section-heading style="font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; font-weight:500; color:#1C1917; margin-bottom:16px; letter-spacing:-0.01em;">{{ procTitle }}</h2>
+        <p style="font-family:'Commissioner',sans-serif; font-size:16px; font-weight:300; color:#78716C; line-height:1.6;">{{ procDesc }}</p>
+      </div>
+      <div data-grid-4 style="display:grid; grid-template-columns:repeat(4, 1fr); gap:32px;">
+        <div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:72px; font-weight:300; color:rgba(184,149,106,0.15); line-height:1; margin-bottom:16px;">01</div>
+          <div style="width:32px; height:2px; background:#B8956A; margin-bottom:20px;"></div>
+          <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:10px;">{{ step1Title }}</h3>
+          <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ step1Desc }}</p>
+        </div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:72px; font-weight:300; color:rgba(184,149,106,0.15); line-height:1; margin-bottom:16px;">02</div>
+          <div style="width:32px; height:2px; background:#B8956A; margin-bottom:20px;"></div>
+          <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:10px;">{{ step2Title }}</h3>
+          <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ step2Desc }}</p>
+        </div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:72px; font-weight:300; color:rgba(184,149,106,0.15); line-height:1; margin-bottom:16px;">03</div>
+          <div style="width:32px; height:2px; background:#B8956A; margin-bottom:20px;"></div>
+          <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:10px;">{{ step3Title }}</h3>
+          <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ step3Desc }}</p>
+        </div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:72px; font-weight:300; color:rgba(184,149,106,0.15); line-height:1; margin-bottom:16px;">04</div>
+          <div style="width:32px; height:2px; background:#B8956A; margin-bottom:20px;"></div>
+          <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:600; color:#1C1917; margin-bottom:10px;">{{ step4Title }}</h3>
+          <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:#78716C; line-height:1.65; text-wrap:pretty;">{{ step4Desc }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</sc-if>
+
+<!-- CTA Section -->
+<section data-anchor="contact" style="padding:100px 0; background:#B8956A;">
+  <div data-container style="max-width:800px; margin:0 auto; padding:0 40px; text-align:center;">
+    <h2 data-cta-title style="font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; font-weight:500; color:#FFFFFF; margin-bottom:20px; letter-spacing:-0.01em;">{{ ctaTitle }}</h2>
+    <p style="font-family:'Commissioner',sans-serif; font-size:17px; font-weight:300; color:rgba(255,255,255,0.85); line-height:1.7; margin-bottom:40px; text-wrap:pretty;">{{ ctaDesc }}</p>
+    <button style="font-family:'Commissioner',sans-serif; font-size:15px; font-weight:500; color:#B8956A; background:#FFFFFF; border:none; padding:16px 40px; border-radius:6px; cursor:pointer; transition:all 0.2s; letter-spacing:0.02em;" style-hover="transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,0.12)">{{ ctaBtn }}</button>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="padding:60px 0 40px; background:#292524;">
+  <div data-container style="max-width:1200px; margin:0 auto; padding:0 40px;">
+    <div data-footer-grid style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:48px; margin-bottom:48px;">
+      <div>
+        <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:600; color:#FFFFFF; letter-spacing:0.04em; margin-bottom:12px;">QUARTY</div>
+        <p style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.5); line-height:1.6;">{{ footerTagline }}</p>
+      </div>
+      <div>
+        <div style="font-family:'Commissioner',sans-serif; font-size:12px; font-weight:500; color:rgba(255,255,255,0.35); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:20px;">{{ navServices }}</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6); cursor:pointer; transition:color 0.2s;" style-hover="color:rgba(255,255,255,0.9)">{{ svc1Title }}</span>
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6); cursor:pointer; transition:color 0.2s;" style-hover="color:rgba(255,255,255,0.9)">{{ svc2Title }}</span>
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6); cursor:pointer; transition:color 0.2s;" style-hover="color:rgba(255,255,255,0.9)">{{ svc3Title }}</span>
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6); cursor:pointer; transition:color 0.2s;" style-hover="color:rgba(255,255,255,0.9)">{{ svc4Title }}</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Commissioner',sans-serif; font-size:12px; font-weight:500; color:rgba(255,255,255,0.35); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:20px;">{{ navContact }}</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6);">hello@quarty.ai</span>
+          <span style="font-family:'Commissioner',sans-serif; font-size:14px; font-weight:300; color:rgba(255,255,255,0.6);">Telegram</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:24px;">
+      <span style="font-family:'Commissioner',sans-serif; font-size:13px; font-weight:300; color:rgba(255,255,255,0.35);">{{ footerRights }}</span>
+    </div>
+  </div>
+</footer>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;showProcess&quot;: {
+    &quot;editor&quot;: &quot;boolean&quot;,
+    &quot;default&quot;: true,
+    &quot;tsType&quot;: &quot;boolean&quot;
+  },
+  &quot;showStats&quot;: {
+    &quot;editor&quot;: &quot;boolean&quot;,
+    &quot;default&quot;: true,
+    &quot;tsType&quot;: &quot;boolean&quot;
+  }
+}">
+
+class Component extends DCLogic {
+  state = {
+    lang: 'ru',
+    menuOpen: false
+  };
+
+  componentDidMount() {
+    this._go = (id) => {
+      const el = document.querySelector('[data-anchor="' + id + '"]');
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+      this.setState({ menuOpen: false });
+    };
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState && this.state.menuOpen !== prevState.menuOpen) {
+      document.body.style.overflow = this.state.menuOpen ? 'hidden' : '';
+    }
+  }
+
+  renderVals() {
+    const { lang, menuOpen } = this.state;
+    const ru = lang === 'ru';
+    const go = this._go || (() => {});
+    const showProcess = this.props.showProcess ?? true;
+    const showStats = this.props.showStats ?? true;
+
+    return {
+      menuOpen,
+      showProcess,
+      showStats,
+
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      langLabel: ru ? 'EN' : 'RU',
+      toggleLang: () => this.setState({ lang: ru ? 'en' : 'ru' }),
+
+      goServices: () => go('services'),
+      goAbout: () => go('about'),
+      goProcess: () => go('process'),
+      goContact: () => go('contact'),
+
+      navServices: ru ? 'Услуги' : 'Services',
+      navAbout: ru ? 'О компании' : 'About',
+      navProcess: ru ? 'Процесс' : 'Process',
+      navContact: ru ? 'Контакты' : 'Contact',
+
+      heroTag: ru ? 'AI-инженеринг' : 'AI Engineering',
+      heroTitle: ru ? 'Не просто IT-решения — шаг в будущее' : 'Not just IT solutions — a step into the future',
+      heroDesc: ru ? 'Quarty создаёт интеллектуальные инструменты, которые трансформируют рутинные бизнес-процессы в эффективные автоматизированные системы.' : 'Quarty builds intelligent tools that transform routine business processes into efficient automated systems.',
+      heroCta: ru ? 'Обсудить проект' : 'Discuss a project',
+      heroSecondary: ru ? 'Узнать больше' : 'Learn more',
+
+      svcTitle: ru ? 'Наши услуги' : 'Our Services',
+      svcDesc: ru ? 'Комплексные решения для цифровой трансформации вашего бизнеса' : 'Comprehensive digital transformation solutions for your business',
+      svc1Title: ru ? 'AI-автоматизация' : 'AI Automation',
+      svc1Desc: ru ? 'Адаптация бизнес-рутины с помощью искусственного интеллекта. Оптимизация процессов и сокращение издержек.' : 'Business routine adaptation using AI. Process optimization and cost reduction.',
+      svc2Title: ru ? 'Бухгалтерия и аналитика' : 'Accounting & Analytics',
+      svc2Desc: ru ? 'Упрощаем работу с бухгалтерией, таблицами и экономическими расчётами. Автоматизация финансовых операций.' : 'Simplifying accounting, spreadsheets, and economic calculations. Financial operations automation.',
+      svc3Title: ru ? 'Реклама и дизайн' : 'Advertising & Design',
+      svc3Desc: ru ? 'Рекламные посты, сообщения и визуальный дизайн, которые привлекают аудиторию и повышают конверсию.' : 'Advertising posts, messages, and visual design that attract audiences and boost conversion.',
+      svc4Title: ru ? 'Telegram-боты' : 'Telegram Bots',
+      svc4Desc: ru ? 'Разработка ботов для любых задач: от заполнения данных до автоматической рассылки сообщений.' : 'Bot development for any task: from data entry to automated message broadcasting.',
+
+      aboutTitle: ru ? 'Почему Quarty' : 'Why Quarty',
+      aboutDesc: ru ? 'Мы объединяем глубокую экспертизу в AI-инженеринге с пониманием реальных бизнес-задач. Каждое решение — индивидуальный инструмент, созданный под ваши цели.' : 'We combine deep AI engineering expertise with understanding of real business challenges. Each solution is a custom tool built for your goals.',
+      stat1Num: '50+',
+      stat1Label: ru ? 'Реализованных проектов' : 'Completed projects',
+      stat2Num: '98%',
+      stat2Label: ru ? 'Довольных клиентов' : 'Satisfied clients',
+      stat3Num: '24/7',
+      stat3Label: ru ? 'Техническая поддержка' : 'Technical support',
+
+      procTitle: ru ? 'Как мы работаем' : 'How We Work',
+      procDesc: ru ? 'Прозрачный процесс от первого контакта до запуска продукта' : 'Transparent process from first contact to product launch',
+      step1Title: ru ? 'Анализ' : 'Analysis',
+      step1Desc: ru ? 'Изучаем ваши процессы и определяем точки автоматизации' : 'We study your processes and identify automation opportunities',
+      step2Title: ru ? 'Проектирование' : 'Design',
+      step2Desc: ru ? 'Разрабатываем архитектуру и согласовываем план реализации' : 'We develop the architecture and agree on an implementation plan',
+      step3Title: ru ? 'Разработка' : 'Development',
+      step3Desc: ru ? 'Создаём продукт с регулярными демо и итерациями' : 'We build the product with regular demos and iterations',
+      step4Title: ru ? 'Запуск' : 'Launch',
+      step4Desc: ru ? 'Внедряем, обучаем команду и обеспечиваем поддержку' : 'We deploy, train the team, and provide support',
+
+      ctaTitle: ru ? 'Готовы к трансформации?' : 'Ready for transformation?',
+      ctaDesc: ru ? 'Расскажите о вашем проекте, и мы предложим оптимальное решение для вашего бизнеса.' : 'Tell us about your project and we will offer the optimal solution for your business.',
+      ctaBtn: ru ? 'Связаться с нами' : 'Contact us',
+
+      footerTagline: ru ? 'AI-инженеринг для бизнеса будущего' : 'AI engineering for the business of the future',
+      footerRights: ru ? '© 2026 Quarty. Все права защищены.' : '© 2026 Quarty. All rights reserved.',
+    };
+  }
+}
+
+</script>
+</body>
+</html>
